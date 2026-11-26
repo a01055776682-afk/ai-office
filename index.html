@@ -68,7 +68,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-  import { getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const app = initializeApp({
     apiKey: "AIzaSyBc4Bzl6IO43f7YQ_cJWQZ-dU-v2eMnOOw",
@@ -80,6 +80,8 @@
   });
 
   const auth = getAuth(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+
   const db = getFirestore(app);
   const messagesRef = collection(db, "messages");
   const q = query(messagesRef, orderBy("createdAt", "asc"), limit(300));
@@ -181,7 +183,7 @@
   });
 
   loginBtn.addEventListener("click", () => {
-    signInWithRedirect(auth, new GoogleAuthProvider()).catch((e) => {
+    signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => {
       alert("로그인 실패: " + e.message);
     });
   });
