@@ -128,17 +128,16 @@
     showMessage("연결 오류: " + err.message);
   });
 
-  async function send() {
+    async function send() {
     const text = inputEl.value.trim();
     if (!text) return;
-    sendBtn.disabled = true;
+    const sender = senderEl.value;
+    inputEl.value = "";
     try {
-      await addDoc(messagesRef, { sender: senderEl.value, text, createdAt: serverTimestamp() });
-      inputEl.value = "";
+      await addDoc(messagesRef, { sender, text, createdAt: serverTimestamp() });
     } catch (e) {
+      inputEl.value = text;
       alert("전송 실패: " + e.message);
-    } finally {
-      sendBtn.disabled = false;
     }
   }
   sendBtn.addEventListener("click", send);
