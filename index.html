@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>솔AI사단톡💜</title>
+<title>AI 오피스</title>
 <style>
 :root { --paper:#f7f7f4; --ink:#1d2430; --muted:#7b8494; --rule:#dfe2e8; --accent:#0f766e; }
 • { box-sizing:border-box; }
@@ -27,7 +27,7 @@ button:disabled { opacity:.5; }
 </style>
 </head>
 <body>
-<header>솔AI사단톡💜/header>
+<header>AI 오피스</header>
 <div id="list"><div class="empty">아직 대화가 없어요. 아래에서 첫 메시지를 보내 보세요.</div></div>
 <footer>
 <select id="sender">
@@ -131,18 +131,16 @@ showMessage("연결 오류: " + err.message);
 async function send() {
 const text = inputEl.value.trim();
 if (!text) return;
-sendBtn.disabled = true;
-try {
-await addDoc(messagesRef, { sender: senderEl.value, text, createdAt: serverTimestamp() });
+const sender = senderEl.value;
 inputEl.value = "";
+try {
+await addDoc(messagesRef, { sender, text, createdAt: serverTimestamp() });
 } catch (e) {
+inputEl.value = text;
 alert("전송 실패: " + e.message);
-} finally {
-sendBtn.disabled = false;
 }
 }
 sendBtn.addEventListener("click", send);
 </script>
 </body>
 </html>
-
