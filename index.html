@@ -68,7 +68,18 @@
   const senderEl = document.getElementById("sender");
   const inputEl = document.getElementById("input");
   const sendBtn = document.getElementById("send");
-
+  const DISPLAY = {
+  "솔": "솔🌱",
+  "먼지": "먼지🫧",
+  "다토": "다토🐰",
+  "토리": "토리🐣",
+  "큐콩": "큐콩🧭",
+  "큥이": "큥이💙",
+  "핑이": "핑이💜",
+  "루미": "루미✨",
+  "제이": "제이🍑",
+  "잼니": "잼니💠"
+};
   function colorFor(name) {
     let h = 0;
     for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
@@ -99,7 +110,7 @@
 
       const who = document.createElement("div");
       who.className = "who";
-      who.textContent = name;
+      who.textContent = DISPLAY[name] || name;
 
       const text = document.createElement("div");
       text.className = "text";
