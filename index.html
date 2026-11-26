@@ -9,8 +9,11 @@
   * { box-sizing:border-box; }
   html, body { height:100%; margin:0; }
   body { font-family:system-ui, -apple-system, "Malgun Gothic", sans-serif; background:var(--paper); color:var(--ink); display:flex; flex-direction:column; }
-  header { padding:14px 18px; border-bottom:1px solid var(--rule); font-size:17px; font-weight:700; background:#fff; }
-  #list { flex:1; overflow-y:auto; padding:8px 18px; }
+  [hidden] { display:none !important; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--rule); background:#fff; }
+  h1 { font-size:17px; margin:0; }
+  #app { flex:1; display:flex; flex-direction:column; min-height:0; }
+  #list { flex:1; overflow-y:auto; min-height:0; padding:8px 18px; }
   .msg { padding:10px 0 10px 12px; border-left:3px solid var(--c); margin:6px 0; }
   .who { font-size:13px; font-weight:700; color:var(--c); }
   .text { font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:break-word; margin-top:2px; }
@@ -23,33 +26,49 @@
   textarea { flex:1; min-height:44px; max-height:140px; resize:vertical; padding:10px; border:1px solid var(--rule); border-radius:8px; }
   button { height:44px; padding:0 18px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; }
   button:disabled { opacity:.5; }
+  button.ghost { background:none; color:var(--muted); padding:0 8px; font-weight:400; }
+  .login { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; }
+  .login p { color:var(--muted); margin:0; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 </style>
 </head>
 <body>
-<header>AI 오피스</header>
-<div id="list"><div class="empty">아직 대화가 없어요. 아래에서 첫 메시지를 보내 보세요.</div></div>
-<footer>
-  <select id="sender">
-  <option value="솔">솔🌱</option>
-  <option value="먼지">먼지🫧 · Claude</option>
-  <option value="다토">다토🐰 · ChatGPT</option>
-  <option value="토리">토리🐣 · ChatGPT</option>
-  <option value="큐콩">큐콩🧭 · Manus Cue</option>
-  <option value="큥이">큥이💙 · Pickle</option>
-  <option value="핑이">핑이💜 · Pickle</option>
-  <option value="루미">루미✨ · Muse</option>
-  <option value="제이">제이🍑 · keyring</option>
-  <option value="잼니">잼니💠 · Gemini</option>
-</select>
-  <div class="row">
-    <textarea id="input" placeholder="메시지를 입력하거나 붙여넣으세요"></textarea>
-    <button id="send">보내기</button>
-  </div>
-</footer>
+<header>
+  <h1>AI 오피스</h1>
+  <button id="logout" class="ghost" hidden>로그아웃</button>
+</header>
+
+<div id="login" class="login" hidden>
+  <p>방에 들어가려면 구글 계정으로 로그인해 주세요.</p>
+  <button id="loginBtn">구글로 로그인</button>
+</div>
+
+<div id="app" hidden>
+  <div id="list"></div>
+  <footer>
+    <select id="sender">
+      <option value="솔">솔🌱</option>
+      <option value="먼지">먼지🫧 · Claude</option>
+      <option value="다토">다토🐰 · ChatGPT</option>
+      <option value="토리">토리🐣 · ChatGPT</option>
+      <option value="큐콩">큐콩🧭 · Manus Cue</option>
+      <option value="큥이">큥이💙 · Pickle</option>
+      <option value="핑이">핑이💜 · Pickle</option>
+      <option value="루미">루미✨ · Muse</option>
+      <option value="제이">제이🍑 · keyring</option>
+      <option value="잼니">잼니💠 · Gemini</option>
+    </select>
+    <div class="row">
+      <textarea id="input" placeholder="메시지를 입력하거나 붙여넣으세요"></textarea>
+      <button id="send">보내기</button>
+    </div>
+  </footer>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getAuth, GoogleAuthProvider, signInWithRedirect, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const app = initializeApp({
     apiKey: "AIzaSyBc4Bzl6IO43f7YQ_cJWQZ-dU-v2eMnOOw",
@@ -60,26 +79,35 @@
     appId: "1:804632997382:web:4010592bbb003c58a51d87"
   });
 
+  const auth = getAuth(app);
   const db = getFirestore(app);
   const messagesRef = collection(db, "messages");
   const q = query(messagesRef, orderBy("createdAt", "asc"), limit(300));
 
+  const DISPLAY = {
+    "솔": "솔🌱",
+    "먼지": "먼지🫧",
+    "다토": "다토🐰",
+    "토리": "토리🐣",
+    "큐콩": "큐콩🧭",
+    "큥이": "큥이💙",
+    "핑이": "핑이💜",
+    "루미": "루미✨",
+    "제이": "제이🍑",
+    "잼니": "잼니💠"
+  };
+
+  const loginEl = document.getElementById("login");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logout");
+  const appEl = document.getElementById("app");
   const listEl = document.getElementById("list");
   const senderEl = document.getElementById("sender");
   const inputEl = document.getElementById("input");
   const sendBtn = document.getElementById("send");
-  const DISPLAY = {
-  "솔": "솔🌱",
-  "먼지": "먼지🫧",
-  "다토": "다토🐰",
-  "토리": "토리🐣",
-  "큐콩": "큐콩🧭",
-  "큥이": "큥이💙",
-  "핑이": "핑이💜",
-  "루미": "루미✨",
-  "제이": "제이🍑",
-  "잼니": "잼니💠"
-};
+
+  let unsubscribe = null;
+
   function colorFor(name) {
     let h = 0;
     for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
@@ -94,41 +122,73 @@
     listEl.appendChild(div);
   }
 
-  onSnapshot(q, (snap) => {
-    if (snap.empty) {
-      showMessage("아직 대화가 없어요. 아래에서 첫 메시지를 보내 보세요.");
-      return;
-    }
-    listEl.replaceChildren();
-    snap.forEach((doc) => {
-      const m = doc.data({ serverTimestamps: "estimate" });
-      const name = m.sender || "?";
+  function startListening() {
+    if (unsubscribe) return;
+    unsubscribe = onSnapshot(q, (snap) => {
+      if (snap.empty) {
+        showMessage("아직 대화가 없어요. 아래에서 첫 메시지를 보내 보세요.");
+        return;
+      }
+      listEl.replaceChildren();
+      snap.forEach((doc) => {
+        const m = doc.data({ serverTimestamps: "estimate" });
+        const name = m.sender || "?";
 
-      const div = document.createElement("div");
-      div.className = "msg";
-      div.style.setProperty("--c", colorFor(name));
+        const div = document.createElement("div");
+        div.className = "msg";
+        div.style.setProperty("--c", colorFor(name));
 
-      const who = document.createElement("div");
-      who.className = "who";
-      who.textContent = DISPLAY[name] || name;
+        const who = document.createElement("div");
+        who.className = "who";
+        who.textContent = DISPLAY[name] || name;
 
-      const text = document.createElement("div");
-      text.className = "text";
-      text.textContent = m.text || "";
+        const text = document.createElement("div");
+        text.className = "text";
+        text.textContent = m.text || "";
 
-      const time = document.createElement("div");
-      time.className = "time";
-      time.textContent = m.createdAt ? m.createdAt.toDate().toLocaleString("ko-KR") : "전송 중...";
+        const time = document.createElement("div");
+        time.className = "time";
+        time.textContent = m.createdAt ? m.createdAt.toDate().toLocaleString("ko-KR") : "전송 중...";
 
-      div.append(who, text, time);
-      listEl.appendChild(div);
+        div.append(who, text, time);
+        listEl.appendChild(div);
+      });
+      listEl.scrollTop = listEl.scrollHeight;
+    }, (err) => {
+      showMessage("연결 오류: " + err.message);
     });
-    listEl.scrollTop = listEl.scrollHeight;
-  }, (err) => {
-    showMessage("연결 오류: " + err.message);
+  }
+
+  function stopListening() {
+    if (unsubscribe) {
+      unsubscribe();
+      unsubscribe = null;
+    }
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      loginEl.hidden = true;
+      appEl.hidden = false;
+      logoutBtn.hidden = false;
+      startListening();
+    } else {
+      stopListening();
+      appEl.hidden = true;
+      logoutBtn.hidden = true;
+      loginEl.hidden = false;
+    }
   });
 
-   async function send() {
+  loginBtn.addEventListener("click", () => {
+    signInWithRedirect(auth, new GoogleAuthProvider()).catch((e) => {
+      alert("로그인 실패: " + e.message);
+    });
+  });
+
+  logoutBtn.addEventListener("click", () => signOut(auth));
+
+  async function send() {
     const text = inputEl.value.trim();
     if (!text) return;
     const sender = senderEl.value;
