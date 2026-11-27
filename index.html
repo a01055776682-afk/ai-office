@@ -68,7 +68,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, query, orderBy, limitToLast, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const app = initializeApp({
@@ -85,7 +85,7 @@
 
   const db = getFirestore(app);
   const messagesRef = collection(db, "messages");
-  const q = query(messagesRef, orderBy("createdAt", "asc"), limit(300));
+  const q = query(messagesRef, orderBy("createdAt", "asc"), limitToLast(300));
 
   const DISPLAY = {
     "솔": "솔🌱",
