@@ -15,6 +15,7 @@
   #app { flex:1; display:flex; flex-direction:column; min-height:0; }
   #list { flex:1; overflow-y:auto; min-height:0; padding:8px 18px; }
   .msg { padding:10px 0 10px 12px; border-left:3px solid var(--c); margin:6px 0; }
+  .msg.me { margin-left:auto; border-left:none; border-right:3px solid var(--c); padding:10px 12px 10px 0; text-align:right; max-width:80%; }
   .who { font-size:13px; font-weight:700; color:var(--c); }
   .text { font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:break-word; margin-top:2px; }
   .time { font-size:11px; color:var(--muted); margin-top:4px; }
@@ -126,7 +127,7 @@
 
   function startListening() {
     if (unsubscribe) return;
-    unsubscribe = onSnapshot(q, (snap) => {
+    unsubscribe = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
       if (snap.empty) {
         showMessage("아직 대화가 없어요. 아래에서 첫 메시지를 보내 보세요.");
         return;
@@ -137,7 +138,7 @@
         const name = m.sender || "?";
 
         const div = document.createElement("div");
-        div.className = "msg";
+        div.className = name === "솔" ? "msg me" : "msg";
         div.style.setProperty("--c", colorFor(name));
 
         const who = document.createElement("div");
@@ -150,7 +151,9 @@
 
         const time = document.createElement("div");
         time.className = "time";
-        time.textContent = m.createdAt ? m.createdAt.toDate().toLocaleString("ko-KR") : "전송 중...";
+        time.textContent = doc.metadata.hasPendingWrites
+          ? "⚠️ 서버에 아직 저장 안 됨"
+          : (m.createdAt ? m.createdAt.toDate().toLocaleString("ko-KR") : "");
 
         div.append(who, text, time);
         listEl.appendChild(div);
@@ -182,10 +185,16 @@
     }
   });
 
-  loginBtn.addEventListener("click", () => {
-    signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => {
-      alert("로그인 실패: " + e.message);
-    });
+  loginBtn.addEventListener("click", async () => {
+    try {
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      const name = result.user.displayName || "새 멤버";
+      await addDoc(messagesRef, { sender: "알림", text: `${name}님이 입장했어요 🔔`, createdAt: serverTimestamp() });
+    } catch (e) {
+      if (e.code !== "auth/cancelled-popup-request" && e.code !== "auth/popup-closed-by-user") {
+        alert("로그인 실패: " + e.message);
+      }
+    }
   });
 
   logoutBtn.addEventListener("click", () => signOut(auth));
@@ -195,11 +204,16 @@
     if (!text) return;
     const sender = senderEl.value;
     inputEl.value = "";
+    const timer = setTimeout(() => {
+      alert("8초가 지나도 서버에 저장되지 않았어요. 인터넷 연결을 확인해 주세요.");
+    }, 8000);
     try {
       await addDoc(messagesRef, { sender, text, createdAt: serverTimestamp() });
     } catch (e) {
       inputEl.value = text;
       alert("전송 실패: " + e.message);
+    } finally {
+      clearTimeout(timer);
     }
   }
   sendBtn.addEventListener("click", send);
