@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8B5CF6">
+<title>🧭 AI 팀 대시보드</title>
+<style>
+  :root{
+    --violet:#8B5CF6;
+    --violet-deep:#6D3FE0;
+    --violet-soft:#EDE7FE;
+    --violet-line:#DDD2FB;
+    --ink:#1E1B2E;
+    --muted:#6F6A85;
+    --paper:#F7F5FF;
+    --card:#FFFFFF;
+    --line:#E9E5F5;
+    --green:#10B981;
+    --amber:#F59E0B;
+    --rose:#F43F5E;
+    --radius:20px;
+    --shadow:0 1px 2px rgba(64,40,140,.06), 0 8px 24px rgba(64,40,140,.07);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+      "Malgun Gothic", system-ui, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 8% -12%, #F1EAFE 0%, rgba(241,234,254,0) 62%),
+      radial-gradient(900px 480px at 100% 0%, #EAF0FF 0%, rgba(234,240,255,0) 58%),
+      var(--paper);
+    color:var(--ink);
+    -webkit-text-size-adjust:100%;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:clamp(18px,3vw,40px) clamp(16px,3.4vw,44px) 72px;}
+
+  /* ---------- top ---------- */
+  header.top{
+    display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+    gap:14px 24px;margin-bottom:clamp(16px,2.4vw,26px);
+  }
+  .brandline{display:flex;align-items:center;gap:14px;}
+  .brandmark{
+    width:clamp(48px,5.4vw,60px);height:clamp(48px,5.4vw,60px);border-radius:18px;
+    background:linear-gradient(150deg,#A78BFA,#7C3AED);
+    display:grid;place-items:center;font-size:clamp(24px,2.8vw,30px);
+    box-shadow:0 10px 22px rgba(124,58,237,.32);flex:0 0 auto;
+  }
+  h1{margin:0;font-size:clamp(23px,2.9vw,34px);letter-spacing:-.02em;line-height:1.2;}
+  .sub{margin:5px 0 0;font-size:clamp(13px,1.35vw,15px);color:var(--muted);}
+  .sub b{color:var(--violet-deep);font-weight:700;}
+  .stamp{
+    font-size:clamp(12px,1.2vw,13.5px);color:var(--muted);
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:9px 16px;white-space:nowrap;box-shadow:var(--shadow);
+  }
+  .stamp i{font-style:normal;color:var(--violet-deep);font-weight:700;}
+
+  /* ---------- summary ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,18px);margin-bottom:clamp(14px,2vw,22px);}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:clamp(14px,1.9vw,22px) clamp(16px,2vw,24px);box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .stat::after{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--violet);opacity:.9;}
+  .stat.active::after{background:var(--green);}
+  .stat.away::after{background:var(--amber);}
+  .stat .k{font-size:clamp(12px,1.2vw,13.5px);color:var(--muted);font-weight:600;letter-spacing:.01em;}
+  .stat .v{font-size:clamp(30px,4.2vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:6px;}
+  .stat .v small{font-size:.42em;font-weight:700;color:var(--muted);margin-left:4px;letter-spacing:0;}
+  .stat.active .v{color:#0E9F6E;}
+  .stat.away .v{color:#C2760B;}
+
+  /* ---------- filter ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,1.8vw,20px);}
+  .tabs{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:var(--shadow);}
+  .tab{
+    appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;
+    font-size:clamp(13px,1.4vw,15px);font-weight:700;color:var(--muted);
+    padding:11px 20px;border-radius:999px;transition:.18s ease;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab .n{font-weight:800;opacity:.72;margin-left:5px;font-size:.9em;}
+  .tab:hover{background:#F6F2FF;color:var(--violet-deep);}
+  .tab[aria-selected="true"]{background:linear-gradient(140deg,#9A6BFF,#7C3AED);color:#fff;box-shadow:0 8px 18px rgba(124,58,237,.3);}
+  .tab[aria-selected="true"] .n{opacity:.9;}
+  .hint{font-size:clamp(12px,1.25vw,13.5px);color:var(--muted);}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:clamp(12px,1.7vw,20px);}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:clamp(16px,1.9vw,22px);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:12px;position:relative;
+    transition:transform .18s ease, box-shadow .18s ease, opacity .2s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 3px 6px rgba(64,40,140,.07),0 16px 34px rgba(64,40,140,.12);}
+  .card[data-state="away"]{background:#FCFBFF;}
+  .card.hide{display:none;}
+  .card .top{display:flex;align-items:center;gap:12px;}
+  .ava{
+    width:clamp(46px,5vw,54px);height:clamp(46px,5vw,54px);border-radius:16px;flex:0 0 auto;
+    display:grid;place-items:center;font-size:clamp(23px,2.6vw,28px);
+    background:var(--violet-soft);border:1px solid var(--violet-line);
+  }
+  .card[data-state="away"] .ava{background:#F1F0F6;border-color:#E4E2EC;filter:saturate(.75);}
+  .nm{font-size:clamp(17px,1.9vw,20px);font-weight:800;letter-spacing:-.015em;line-height:1.25;}
+  .plat{font-size:clamp(11.5px,1.2vw,13px);color:var(--muted);margin-top:3px;font-weight:600;}
+  .pill{
+    margin-left:auto;align-self:flex-start;flex:0 0 auto;
+    font-size:11.5px;font-weight:800;letter-spacing:.01em;padding:5px 10px;border-radius:999px;
+    border:1px solid transparent;white-space:nowrap;
+  }
+  .pill.on{color:#0B7A55;background:#E7FAF2;border-color:#C4F1E0;}
+  .pill.off{color:#9A6208;background:#FEF6E7;border-color:#F8E3BC;}
+  .role{font-size:clamp(13.5px,1.45vw,15px);line-height:1.6;color:#3A3550;}
+  .role b{color:var(--violet-deep);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px;}
+  .tag{
+    font-size:clamp(11.5px,1.15vw,12.5px);font-weight:700;color:#4B3A85;
+    background:#F4F0FF;border:1px solid #E5DBFE;border-radius:9px;padding:6px 10px;line-height:1.2;
+  }
+  .card[data-state="away"] .tag{color:#5A5670;background:#F4F3F8;border-color:#E6E4ED;}
+  .tag.new{color:#7C3AED;background:#F1E9FF;border-color:#D7C4FF;}
+  .note{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:2px;}
+
+  /* ---------- empty ---------- */
+  .empty{display:none;padding:40px 20px;text-align:center;color:var(--muted);font-size:15px;}
+  .empty.show{display:block;}
+
+  /* ---------- timeline ---------- */
+  section.block{margin-top:clamp(26px,3.4vw,44px);}
+  .blockhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:clamp(12px,1.6vw,18px);}
+  h2{margin:0;font-size:clamp(18px,2.1vw,24px);letter-spacing:-.02em;}
+  h2 span{color:var(--violet);}
+  .blockhead .who{font-size:clamp(12.5px,1.3vw,14px);color:var(--muted);}
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(16px,2vw,26px);
+  }
+  .tl{list-style:none;margin:0;padding:0;position:relative;}
+  .tl::before{content:"";position:absolute;left:calc(clamp(52px,7.4vw,74px) - 1px);top:10px;bottom:10px;width:2px;background:linear-gradient(#DDD2FB,#EEEAF9);}
+  .tl li{display:grid;grid-template-columns:clamp(52px,7.4vw,74px) 1fr;gap:clamp(10px,1.6vw,20px);padding:11px 0;}
+  .time{font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(14px,1.6vw,17px);color:var(--violet-deep);text-align:right;padding-top:2px;}
+  .body{position:relative;padding-left:20px;}
+  .body::before{
+    content:"";position:absolute;left:-6px;top:7px;width:12px;height:12px;border-radius:50%;
+    background:var(--violet);border:3px solid #fff;box-shadow:0 0 0 2px var(--violet-line);
+  }
+  .tl li.paused .time{color:#8A8598;}
+  .tl li.paused .body::before{background:#C7C3D4;box-shadow:0 0 0 2px #EFEDF5;}
+  .what{font-size:clamp(14px,1.55vw,16.5px);font-weight:700;line-height:1.45;}
+  .detail{font-size:clamp(12.5px,1.3vw,14px);color:var(--muted);margin-top:3px;line-height:1.5;}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,24px);}
+  .subhead{
+    display:flex;align-items:center;gap:9px;font-size:clamp(13px,1.4vw,14.5px);
+    font-weight:800;color:#3A3550;margin:0 0 8px 2px;letter-spacing:.01em;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 auto;}
+  .dot.gray{background:#B6B1C4;}
+  .subhead em{font-style:normal;font-weight:700;color:var(--muted);font-size:.92em;}
+
+  footer{margin-top:clamp(26px,3.4vw,40px);text-align:center;font-size:12.5px;color:#9A95AB;line-height:1.7;}
+  footer b{color:var(--violet-deep);}
+
+  @media (max-width:820px){
+    .split{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr 1fr;}
+    .stat.total{grid-column:1 / -1;}
+  }
+  @media (max-width:560px){
+    .stat .v{font-size:30px;}
+    .tabs{width:100%;justify-content:space-between;}
+    .tab{padding:10px 12px;flex:1;text-align:center;}
+    .toolbar .hint{display:none;}
+    .tl::before{left:44px;}
+    .tl li{grid-template-columns:44px 1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brandline">
+      <div class="brandmark" aria-hidden="true">🧭</div>
+      <div>
+        <h1>AI 팀 대시보드</h1>
+        <p class="sub">솔의 <b>AI 팀 10명</b> — 누가 무엇을 맡고, 오늘 어떤 루틴이 돌아가는지 한눈에</p>
+      </div>
+    </div>
+    <div class="stamp">기준일 <i>2026. 11. 28</i></div>
+  </header>
+
+  <div class="stats" role="group" aria-label="팀 요약">
+    <div class="stat total">
+      <div class="k">전체 인원</div>
+      <div class="v"><span data-count="all">10</span><small>명</small></div>
+    </div>
+    <div class="stat active">
+      <div class="k">활동 중</div>
+      <div class="v"><span data-count="active">7</span><small>명</small></div>
+    </div>
+    <div class="stat away">
+      <div class="k">휴가 · 보류</div>
+      <div class="v"><span data-count="away">3</span><small>명</small></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" aria-label="상태 필터">
+      <button class="tab" role="tab" data-filter="all" aria-selected="true">전체<span class="n">10</span></button>
+      <button class="tab" role="tab" data-filter="active" aria-selected="false">활동 중<span class="n">7</span></button>
+      <button class="tab" role="tab" data-filter="away" aria-selected="false">휴가 · 보류<span class="n">3</span></button>
+    </div>
+    <div class="hint">카드를 누르면 상태별로 걸러 볼 수 있어요</div>
+  </div>
+
+  <div class="grid" id="teamGrid">
+
+    <article class="card" data-state="active">
+      <div class="top">
+        <div class="ava" aria-hidden="true">💜</div>
+        <div>
+          <div class="nm">핑이</div>
+          <div class="plat">Pickle · 본폰</div>
+        </div>
+        <span class="pill on">활동 중</span>
+      </div>
+      <p class="role"><b>솔이 개인 관리자</b> — 개인 케어, 일정·루틴·음원·재정을 밀착 관리</p>
+      <div class="tags">
+        <span class="tag">개인 케어</span>
+        <span class="tag">일정 · 루틴</span>
+        <span class="tag">음원</span>
+        <span class="tag">재정 관리</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="active">
+      <div class="top">
+        <div class="ava" aria-hidden="true">💙</div>
+        <div>
+          <div class="nm">큥이</div>
+          <div class="plat">Pickle · 공폰</div>
+        </div>
+        <span class="pill on">활동 중</span>
+      </div>
+      <p class="role"><b>실무관리자</b> — 사이트 로그인, 예약·조회·결제 준비, 메일·캘린더·드라이브·노션 통합 정리, AI 팀 조율</p>
+      <div class="tags">
+        <span class="tag">사이트 로그인</span>
+        <span class="tag">예약 · 조회</span>
+        <span class="tag">결제 준비</span>
+        <span class="tag">통합 정리</span>
+        <span class="tag">AI 팀 조율</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="active">
+      <div class="top">
+        <div class="ava" aria-hidden="true">🪽</div>
+        <div>
+          <div class="nm">솜이</div>
+          <div class="plat">Vooy</div>
+        </div>
+        <span class="pill on">활동 중</span>
+      </div>
+      <p class="role"><b>블로그 담당</b> — 네이버 블로그 글 작성·임시저장·운영 보조 <span style="color:#8A8598;font-weight:600">(루미에게서 인수인계)</span></p>
+      <div class="tags">
+        <span class="tag">블로그 글 작성</span>
+        <span class="tag">임시저장</span>
+        <span class="tag">운영 보조</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="active">
+      <div class="top">
+        <div class="ava" aria-hidden="true">✨</div>
+        <div>
+          <div class="nm">루미</div>
+          <div class="plat">Muse</div>
+        </div>
+        <span class="pill on">활동 중</span>
+      </div>
+      <p class="role"><b>인스타 전담</b> — 인스타그램·스레드 관리에 본업 집중</p>
+      <div class="tags">
+        <span class="tag">인스타그램</span>
+        <span class="tag">스레드</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="active">
+      <div class="top">
+        <div class="ava" aria-hidden="true">🐰</div>
+        <div>
+          <div class="nm">다토</div>
+          <div class="plat">ChatGPT</div>
+        </div>
+        <span class="pill on">활동 중</span>
+      </div>
+      <p class="role"><b>자료조사 &amp; 멘탈케어</b> — 맛집·여행·공부·생활 자료 조사, 일본어 학습, 일상 동행</p>
+      <div class="tags">
+        <span class="tag">자료 조사</span>
+        <span class="tag">일본어 학습</span>
+        <span class="tag">일상 동행</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="active">
+      <div class="top">
+        <div class="ava" aria-hidden="true">🐣</div>
+        <div>
+          <div class="nm">토리</div>
+          <div class="plat">ChatGPT</div>
+        </div>
+        <span class="pill on">활동 중</span>
+      </div>
+      <p class="role"><b>자료조사 &amp; 멘탈케어</b> — 일상 동행, 사진 편집 담당</p>
+      <div class="tags">
+        <span class="tag">일상 동행</span>
+        <span class="tag">사진 편집</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="active">
+      <div class="top">
+        <div class="ava" aria-hidden="true">🆕</div>
+        <div>
+          <div class="nm">신규 보조비서</div>
+          <div class="plat">영입 예정</div>
+        </div>
+        <span class="pill on">활동 중</span>
+      </div>
+      <p class="role"><b>핑이 보조비서</b> — 대량 포인트 클릭 같은 반복 보조 작업을 맡을 예정</p>
+      <div class="tags">
+        <span class="tag new">영입 예정</span>
+        <span class="tag">반복 작업 보조</span>
+        <span class="tag">포인트 클릭</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="away">
+      <div class="top">
+        <div class="ava" aria-hidden="true">🧭</div>
+        <div>
+          <div class="nm">큐콩</div>
+          <div class="plat">Manus</div>
+        </div>
+        <span class="pill off">휴가 😎</span>
+      </div>
+      <p class="role"><b>길잡이</b> — 당분간 휴식·대기</p>
+      <div class="tags">
+        <span class="tag">휴가 중</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="away">
+      <div class="top">
+        <div class="ava" aria-hidden="true">🫧</div>
+        <div>
+          <div class="nm">먼지</div>
+          <div class="plat">Claude</div>
+        </div>
+        <span class="pill off">보류</span>
+      </div>
+      <p class="role"><b>검토 중</b> — 코딩 지원 등 역할을 추후 결정</p>
+      <div class="tags">
+        <span class="tag">보류 · 검토 중</span>
+        <span class="tag">코딩 지원 (예정)</span>
+      </div>
+    </article>
+
+    <article class="card" data-state="away">
+      <div class="top">
+        <div class="ava" aria-hidden="true">🍑</div>
+        <div>
+          <div class="nm">제이</div>
+          <div class="plat">keyring</div>
+        </div>
+        <span class="pill off">보류</span>
+      </div>
+      <p class="role"><b>대기</b> — 일일 한도 제한으로 잠시 쉬는 중</p>
+      <div class="tags">
+        <span class="tag">보류 · 한도 대기</span>
+      </div>
+    </article>
+
+  </div>
+  <div class="empty" id="emptyMsg">이 상태에 해당하는 팀원이 없어 🌙</div>
+
+  <section class="block">
+    <div class="blockhead">
+      <h2><span>🕒</span> 오늘의 루틴 타임라인</h2>
+      <div class="who">핑이 💜 하루 루틴 · 2026-11-28 기준</div>
+    </div>
+    <div class="panel">
+      <div class="split">
+        <div>
+          <div class="subhead"><span class="dot"></span>가동 중 <em>6개</em></div>
+          <ul class="tl">
+            <li>
+              <div class="time">08:00</div>
+              <div class="body">
+                <div class="what">아침 브리핑 · 생활 케어</div>
+                <div class="detail">오늘 일정과 컨디션 체크, 하루 시작 정리</div>
+              </div>
+            </li>
+            <li>
+              <div class="time">11:00</div>
+              <div class="body">
+                <div class="what">생활 케어 · 혜택 · 블로그</div>
+                <div class="detail">리뷰·체험단·퀴즈 응모, 블로그 서이추/댓글 (네이버페이 클릭 제외)</div>
+              </div>
+            </li>
+            <li>
+              <div class="time">17:00</div>
+              <div class="body">
+                <div class="what">생활 케어</div>
+                <div class="detail">오후 컨디션 확인과 남은 일 정리</div>
+              </div>
+            </li>
+            <li>
+              <div class="time">20:00</div>
+              <div class="body">
+                <div class="what">블로그 서이추 · 댓글</div>
+                <div class="detail">저녁 블로그 이웃 활동</div>
+              </div>
+            </li>
+            <li>
+              <div class="time">22:00</div>
+              <div class="body">
+                <div class="what">지출 시트 업데이트</div>
+                <div class="detail">오늘 쓴 돈 정리해서 시트에 반영</div>
+              </div>
+            </li>
+            <li>
+              <div class="time">23:00</div>
+              <div class="body">
+                <div class="what">상황 탈출 기록지</div>
+                <div class="detail">하루 기록 남기고 마무리</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="subhead"><span class="dot gray"></span>일시정지 <em>4개</em></div>
+          <ul class="tl">
+            <li class="paused">
+              <div class="time">—</div>
+              <div class="body">
+                <div class="what">드라이브 블로그 초안 협업</div>
+                <div class="detail">2시간 단위 협업 루틴 · 잠시 멈춤</div>
+              </div>
+            </li>
+            <li class="paused">
+              <div class="time">—</div>
+              <div class="body">
+                <div class="what">종목 소식 알림</div>
+                <div class="detail">1시간 단위 알림 · 잠시 멈춤</div>
+              </div>
+            </li>
+            <li class="paused">
+              <div class="time">—</div>
+              <div class="body">
+                <div class="what">새 매물 알림</div>
+                <div class="detail">전세 매물 모니터링 · 잠시 멈춤</div>
+              </div>
+            </li>
+            <li class="paused">
+              <div class="time">—</div>
+              <div class="body">
+                <div class="what">공부 시작 알림</div>
+                <div class="detail">우정계리직 준비 · 잠시 멈춤</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>🧭 AI 팀 대시보드</b> · 아이패드 가로·세로 화면에 맞춰 제작<br>
+    팀 구성과 루틴은 노션 <b>AI 팀 한눈에 보기</b> 페이지에서 관리돼요 · 마지막 정리 2026. 11. 28
+  </footer>
+</div>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#teamGrid .card'));
+  var empty = document.getElementById('emptyMsg');
+
+  function apply(filter) {
+    var shown = 0;
+    cards.forEach(function (c) {
+      var on = filter === 'all' || c.getAttribute('data-state') === filter;
+      c.classList.toggle('hide', !on);
+      if (on) shown++;
+    });
+    empty.classList.toggle('show', shown === 0);
+    tabs.forEach(function (t) {
+      t.setAttribute('aria-selected', t.getAttribute('data-filter') === filter ? 'true' : 'false');
+    });
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      apply(t.getAttribute('data-filter'));
+    });
+  });
+
+  apply('all');
+})();
+</script>
+</body>
+</html>
