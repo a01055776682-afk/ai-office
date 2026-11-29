@@ -306,10 +306,10 @@
   }
   .login-card .tiny{margin-top:12px; font-size:10px; color:#c0b1c6;}
 
-  .previewbar{
-    position:fixed; left:50%; bottom:10px; transform:translateX(-50%); z-index:60;
-    background:rgba(43,10,34,.86); color:#ffd9e8; font-size:10.5px; padding:5px 12px; border-radius:999px;
-    backdrop-filter:blur(6px); white-space:nowrap;
+  .pvbadge{
+    display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px; border-radius:999px;
+    background:#fff0f6; border:1px dashed #f8b9d3; color:#c2447d; font-size:10.5px; font-weight:700;
+    white-space:nowrap; flex:0 0 auto;
   }
 
   /* ============ 반응형 ============ */
@@ -1043,10 +1043,11 @@ function startPreview() {
   selectedId = null;
   loginEl.hidden = true;
   logoutBtn.hidden = true;
-  const bar = document.createElement("div");
-  bar.className = "previewbar";
-  bar.textContent = "미리보기 모드 · 예시 대화라 저장되지 않아요";
-  document.body.appendChild(bar);
+  const badge = document.createElement("span");
+  badge.className = "pvbadge";
+  badge.textContent = "미리보기 · 예시 대화";
+  badge.title = "디자인 미리보기 모드예요. 보낸 글이 저장되지 않아요.";
+  document.querySelector(".chat-head").appendChild(badge);
   renderPresence();
   renderChips();
   renderCounts();
