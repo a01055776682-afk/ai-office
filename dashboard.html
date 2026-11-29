@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AI 팀">
-<meta name="description" content="AI 팀 10명 현황과 오늘의 루틴 타임라인">
+<meta name="description" content="AI 팀 10명 현황, 진행 과제 데드라인 보드, 오늘의 루틴 타임라인">
 <title>🧭 AI 팀 대시보드</title>
 <style>
   :root{
@@ -63,6 +63,17 @@
     padding:9px 16px;white-space:nowrap;box-shadow:var(--shadow);
   }
   .stamp i{font-style:normal;color:var(--violet-deep);font-weight:700;}
+  .topright{display:flex;flex-direction:column;align-items:flex-end;gap:9px;}
+  .quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;}
+  .qlink{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    font-size:clamp(12.5px,1.3vw,14px);font-weight:800;color:var(--violet-deep);
+    background:#fff;border:1px solid var(--violet-line);border-radius:999px;
+    padding:9px 15px;box-shadow:var(--shadow);white-space:nowrap;
+    transition:.18s ease;-webkit-tap-highlight-color:transparent;
+  }
+  .qlink:hover{background:linear-gradient(140deg,#F7F2FF,#EEE7FF);border-color:#C9B6FA;transform:translateY(-1px);}
+  .qlink:focus-visible{outline:3px solid #C4B5FD;outline-offset:2px;}
 
   /* ---------- summary ---------- */
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,18px);margin-bottom:clamp(14px,2vw,22px);}
@@ -132,6 +143,15 @@
   .card[data-state="away"] .tag{color:#5A5670;background:#F4F3F8;border-color:#E6E4ED;}
   .tag.new{color:#7C3AED;background:#F1E9FF;border-color:#D7C4FF;}
   .note{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:2px;}
+  .web{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    font-size:clamp(12px,1.2vw,13px);font-weight:800;color:var(--violet-deep);
+    background:#F6F2FF;border:1px solid var(--violet-line);border-radius:11px;
+    padding:9px 13px;line-height:1.2;transition:.18s ease;-webkit-tap-highlight-color:transparent;
+  }
+  .web:hover{background:#EAE1FE;border-color:#C9B6FA;}
+  .web:focus-visible{outline:3px solid #C4B5FD;outline-offset:2px;}
+  .card[data-state="away"] .web{color:#5B4B8A;background:#F4F3F8;border-color:#E6E4ED;}
 
   /* ---------- empty ---------- */
   .empty{display:none;padding:40px 20px;text-align:center;color:var(--muted);font-size:15px;}
@@ -169,6 +189,37 @@
   .dot.gray{background:#B6B1C4;}
   .subhead em{font-style:normal;font-weight:700;color:var(--muted);font-size:.92em;}
 
+  /* ---------- deadline board ---------- */
+  .board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .board li{
+    display:grid;grid-template-columns:clamp(104px,11vw,132px) 1fr;gap:clamp(12px,1.8vw,22px);
+    align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:clamp(12px,1.6vw,16px) clamp(14px,1.8vw,18px);transition:.18s ease;
+  }
+  .board li:hover{border-color:#D7C4FF;box-shadow:0 6px 18px rgba(64,40,140,.09);}
+  .due{display:flex;flex-direction:column;gap:4px;}
+  .due .d{
+    font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.01em;
+    font-size:clamp(14.5px,1.55vw,17px);color:var(--violet-deep);line-height:1.2;white-space:nowrap;
+  }
+  .due .d small{font-size:.72em;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0;}
+  .due .dn{
+    align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.02em;
+    padding:3px 8px;border-radius:999px;color:#4B3A85;background:#F4F0FF;border:1px solid #E5DBFE;
+  }
+  .board li.soon .d{color:#C81E45;}
+  .board li.soon .dn{color:#9F1239;background:#FFE8EE;border-color:#FBC9D6;}
+  .board li.mid .d{color:#B06005;}
+  .board li.mid .dn{color:#8A4B05;background:#FEF6E7;border-color:#F8E3BC;}
+  .dl-what{font-size:clamp(13.8px,1.5vw,16px);font-weight:700;line-height:1.5;color:#2A2540;}
+  .owners{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .ow{
+    font-size:clamp(11.5px,1.15vw,12.5px);font-weight:800;color:#4B3A85;
+    background:#F4F0FF;border:1px solid #E5DBFE;border-radius:8px;padding:5px 9px;line-height:1.2;white-space:nowrap;
+  }
+  .ow.me{color:#0B7A55;background:#E7FAF2;border-color:#C4F1E0;}
+  .board-note{font-size:clamp(12px,1.25vw,13px);color:var(--muted);margin:14px 2px 0;line-height:1.6;}
+
   footer{margin-top:clamp(26px,3.4vw,40px);text-align:center;font-size:12.5px;color:#9A95AB;line-height:1.7;}
   footer b{color:var(--violet-deep);}
 
@@ -184,6 +235,10 @@
     .toolbar .hint{display:none;}
     .tl::before{left:44px;}
     .tl li{grid-template-columns:44px 1fr;}
+    .topright{align-items:flex-start;width:100%;}
+    .quick{justify-content:flex-start;}
+    .board li{grid-template-columns:1fr;gap:8px;}
+    .due{flex-direction:row;align-items:center;gap:8px;}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
 </style>
@@ -199,7 +254,13 @@
         <p class="sub">나의 <b>AI 팀 10명</b> — 누가 무엇을 맡고, 오늘 어떤 루틴이 돌아가는지 한눈에</p>
       </div>
     </div>
-    <div class="stamp">기준일 <i>2026. 11. 28</i></div>
+    <div class="topright">
+      <div class="quick">
+        <a class="qlink" href="https://a01055776682-afk.github.io/ai-office/" target="_blank" rel="noopener noreferrer">💬 AI 오피스 단톡방</a>
+        <a class="qlink" href="https://a01055776682-afk.github.io/reels-studio/" target="_blank" rel="noopener noreferrer">🎬 릴스 스튜디오</a>
+      </div>
+      <div class="stamp">기준일 <i>2026. 11. 30</i></div>
+    </div>
   </header>
 
   <div class="stats" role="group" aria-label="팀 요약">
@@ -296,6 +357,7 @@
         <span class="tag">인스타그램</span>
         <span class="tag">스레드</span>
       </div>
+      <a class="web" href="https://muse.ai" target="_blank" rel="noopener noreferrer">웹 바로가기 <span aria-hidden="true">↗</span></a>
     </article>
 
     <article class="card" data-state="active">
@@ -313,6 +375,7 @@
         <span class="tag">일본어 학습</span>
         <span class="tag">일상 동행</span>
       </div>
+      <a class="web" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">웹 바로가기 <span aria-hidden="true">↗</span></a>
     </article>
 
     <article class="card" data-state="active">
@@ -329,6 +392,7 @@
         <span class="tag">일상 동행</span>
         <span class="tag">사진 편집</span>
       </div>
+      <a class="web" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">웹 바로가기 <span aria-hidden="true">↗</span></a>
     </article>
 
     <article class="card" data-state="active">
@@ -357,10 +421,11 @@
         </div>
         <span class="pill off">휴가 😎</span>
       </div>
-      <p class="role"><b>길잡이</b> — 당분간 휴식·대기</p>
+      <p class="role"><b>길잡이</b> — 당분간 휴식·대기 <span style="color:#8A8598;font-weight:600">(12.02 복귀 예정)</span></p>
       <div class="tags">
         <span class="tag">휴가 중</span>
       </div>
+      <a class="web" href="https://manus.im" target="_blank" rel="noopener noreferrer">웹 바로가기 <span aria-hidden="true">↗</span></a>
     </article>
 
     <article class="card" data-state="away">
@@ -377,6 +442,7 @@
         <span class="tag">보류 · 검토 중</span>
         <span class="tag">코딩 지원 (예정)</span>
       </div>
+      <a class="web" href="https://claude.ai" target="_blank" rel="noopener noreferrer">웹 바로가기 <span aria-hidden="true">↗</span></a>
     </article>
 
     <article class="card" data-state="away">
@@ -396,6 +462,95 @@
 
   </div>
   <div class="empty" id="emptyMsg">이 상태에 해당하는 팀원이 없어 🌙</div>
+
+  <section class="block" id="deadlineBoard">
+    <div class="blockhead">
+      <h2><span>📌</span> 진행 과제 · 데드라인 보드</h2>
+      <div class="who">2026-11-30 기준 · 11건 진행 중</div>
+    </div>
+    <div class="panel">
+      <ul class="board">
+        <li class="soon">
+          <div class="due"><div class="d">12.01 <small>(화)</small></div><span class="dn">D-1</span></div>
+          <div>
+            <div class="dl-what">네이버 애드포스트 신청</div>
+            <div class="owners"><span class="ow me">솔 🌱</span><span class="ow">큥이 💙</span></div>
+          </div>
+        </li>
+        <li class="soon">
+          <div class="due"><div class="d">~12.02 <small>(수)</small></div><span class="dn">D-2</span></div>
+          <div>
+            <div class="dl-what">블로그·인스타 글감·키워드 자료조사 선행</div>
+            <div class="owners"><span class="ow">다토 🐰</span></div>
+          </div>
+        </li>
+        <li class="soon">
+          <div class="due"><div class="d">~12.02 <small>(수)</small></div><span class="dn">D-2</span></div>
+          <div>
+            <div class="dl-what">인스타로 옮길 글감 확정 · 여행 인스타 세팅 &amp; 미야코지마 18초 릴스</div>
+            <div class="owners"><span class="ow me">솔 🌱</span><span class="ow">루미 ✨</span><span class="ow">큥이 💙</span></div>
+          </div>
+        </li>
+        <li class="soon">
+          <div class="due"><div class="d">12.02 <small>(수)</small></div><span class="dn">D-2</span></div>
+          <div>
+            <div class="dl-what">휴가 종료 · 팀 복귀</div>
+            <div class="owners"><span class="ow">큐콩 🧭</span></div>
+          </div>
+        </li>
+        <li class="mid">
+          <div class="due"><div class="d">~12.03 <small>(목)</small></div><span class="dn">D-3</span></div>
+          <div>
+            <div class="dl-what">쿠팡 파트너스 첫 링크 게시 &amp; 최종 승인</div>
+            <div class="owners"><span class="ow">루미 ✨</span><span class="ow">솜이 🪽</span></div>
+          </div>
+        </li>
+        <li class="mid">
+          <div class="due"><div class="d">~12.03 <small>(목)</small></div><span class="dn">D-3</span></div>
+          <div>
+            <div class="dl-what">블로그 ① 순천·드림브루 초안</div>
+            <div class="owners"><span class="ow">솜이 🪽</span></div>
+          </div>
+        </li>
+        <li class="mid">
+          <div class="due"><div class="d">~12.05 <small>(토)</small></div><span class="dn">D-5</span></div>
+          <div>
+            <div class="dl-what">구글 용량(80%) 정리 · 출석체크 사이트 선택</div>
+            <div class="owners"><span class="ow">큥이 💙</span><span class="ow me">솔 🌱</span></div>
+          </div>
+        </li>
+        <li class="mid">
+          <div class="due"><div class="d">~12.05 <small>(토)</small></div><span class="dn">D-5</span></div>
+          <div>
+            <div class="dl-what">블로그 ② 임시저장 정비 4건 중 2건 (맛나분식·알딸딸양꼬치 등)</div>
+            <div class="owners"><span class="ow">솜이 🪽</span></div>
+          </div>
+        </li>
+        <li>
+          <div class="due"><div class="d">~12.07 <small>(월)</small></div><span class="dn">D-7</span></div>
+          <div>
+            <div class="dl-what">웹 서비스 보안 점검 · 구독 해지 후보 4건 정리</div>
+            <div class="owners"><span class="ow me">솔 🌱</span><span class="ow">핑이 💜</span><span class="ow">큥이 💙</span></div>
+          </div>
+        </li>
+        <li>
+          <div class="due"><div class="d">~12.08 <small>(화)</small></div><span class="dn">D-8</span></div>
+          <div>
+            <div class="dl-what">블로그 ③ 후쿠오카 쪼개기 (료칸 편 / 먹방 편)</div>
+            <div class="owners"><span class="ow">솜이 🪽</span></div>
+          </div>
+        </li>
+        <li>
+          <div class="due"><div class="d">~12.11 <small>(금)</small></div><span class="dn">D-11</span></div>
+          <div>
+            <div class="dl-what">블로그 ④ 대기 맛집 (포스터바 · 이화수목)</div>
+            <div class="owners"><span class="ow">솜이 🪽</span></div>
+          </div>
+        </li>
+      </ul>
+      <p class="board-note">계리직·한능검 관련 과제는 잠시 보류 중이라 이 보드에서 뺐어요.</p>
+    </div>
+  </section>
 
   <section class="block">
     <div class="blockhead">
@@ -491,7 +646,7 @@
 
   <footer>
     <b>🧭 AI 팀 대시보드</b> · 아이패드 가로·세로 화면에 맞춰 제작<br>
-    팀 구성과 루틴은 노션 <b>AI 팀 한눈에 보기</b> 페이지에서 관리돼요 · 마지막 정리 2026. 11. 28
+    팀 구성과 루틴은 노션 <b>AI 팀 한눈에 보기</b> 페이지에서 관리돼요 · 마지막 정리 2026. 11. 30
   </footer>
 </div>
 
