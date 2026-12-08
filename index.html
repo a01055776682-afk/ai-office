@@ -492,14 +492,16 @@ const MEMBERS = [
   { id:"토리", name:"토리", emoji:"🐣", role:"아이패드·보조",look:"병아리",         color:"#eab308", x:70.5, y:39.8 },
   { id:"루미", name:"루미", emoji:"✨", role:"블로그·인스타",look:"빤짝이",         color:"#ec4899", x:87.5, y:49.4 },
   { id:"먼지", name:"먼지", emoji:"🫧", role:"소통·메모",    look:"보솜이",         color:"#64748b", x:20.7, y:67.4 },
-  { id:"큐콩", name:"큐콩이", emoji:"🧚", role:"Manus",      look:"요정",          color:"#10b981", x:24.5, y:55.2 },
+  { id:"콩이", name:"콩이", emoji:"🧚", role:"Manus",      look:"요정",          color:"#10b981", x:24.5, y:55.2 },
   { id:"솜이", name:"솜이", emoji:"🐦", role:"Vooy 보조",    look:"뱁새",          color:"#0ea5e9", x:65.5, y:58.0 },
   { id:"제이", name:"제이", emoji:"🍑", role:"새 멤버",      look:"복숭아",         color:"#ff8f6b", x:90.2, y:66.2 }
 ];
 const OWNER = { id:"솔", name:"대표님", emoji:"🌱", role:"대표님", color:"#e0407f" };
 const EXTRA = {
   "잼니": { id:"잼니", name:"잼니", emoji:"💠", role:"Gemini", color:"#0ea5e9" },
-  "알림": { id:"알림", name:"알림", emoji:"🔔", role:"", color:"#94a3b8" }
+  "알림": { id:"알림", name:"알림", emoji:"🔔", role:"", color:"#94a3b8" },
+  // 옛 이름 '큐콩'으로 남아 있는 지난 대화도 '콩이'로 표시 (2026-12-08 개명)
+  "큐콩": { id:"큐콩", name:"콩이", emoji:"🧚", role:"Manus", color:"#10b981" }
 };
 const BY_ID = new Map([...MEMBERS, OWNER, ...Object.values(EXTRA)].map(p => [p.id, p]));
 
