@@ -765,6 +765,16 @@ $("#zin").addEventListener("click", () => { zoom = Math.min(2, zoom + 0.25); app
 $("#zout").addEventListener("click", () => { zoom = Math.max(1, zoom - 0.25); applyZoom(); });
 $("#zfit").addEventListener("click", () => { zoom = 1; applyZoom(); roomView.scrollTo({ left:0, top:0 }); });
 if ("ResizeObserver" in window) new ResizeObserver(fitRoom).observe(roomView);
+// 역할 칩·말풍선이 늘어나면 방 카드 크기가 바뀌므로, 층 크기가 변할 때마다 말풍선을 다시 그립니다.
+if ("ResizeObserver" in window) {
+  new ResizeObserver(() => { if (typeof renderBubbles === "function") renderBubbles(); }).observe(layerEl);
+}
+function settleRoom() {
+  requestAnimationFrame(fitRoom);
+  setTimeout(fitRoom, 250);
+  setTimeout(fitRoom, 900);
+}
+window.addEventListener("load", () => setTimeout(fitRoom, 60));
 let wasSmall = smallScreen();
 window.addEventListener("resize", () => {
   if (smallScreen() !== wasSmall) { wasSmall = smallScreen(); if (typeof renderBubbles === "function") renderBubbles(); }
@@ -1076,6 +1086,7 @@ function boot() {
   else loginEl.hidden = false;
   setInterval(() => { renderCounts(); renderChips(); }, 60000);
   setTimeout(fitRoom, 60);
+  settleRoom();
 }
 boot();
 </script>
