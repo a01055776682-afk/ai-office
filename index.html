@@ -372,7 +372,7 @@
     .counts{font-size:10.5px; gap:7px;}
     .talk{height:29px; font-size:10.5px; padding:0 10px 0 5px;}
     .talk .knob{width:19px; height:19px;}
-    .room-tip{font-size:9px; bottom:6px;}
+    .room-tip{font-size:9px; bottom:6px; white-space:normal; max-width:calc(100% - 18px); text-align:center; line-height:1.4;}
     .msgs{padding:10px 10px 4px;}
     .m{max-width:94%;}
     .bub{font-size:13.5px;}
@@ -560,6 +560,19 @@ const EXTRA = {
   "제이": { id:"제이", name:"제이", emoji:"🍑", role:"퇴사자", color:"#ff8f6b" }
 };
 const BY_ID = new Map([...MEMBERS, OWNER, ...Object.values(EXTRA)].map(p => [p.id, p]));
+
+/* ---------------- 지운 글(2026-12-15) ----------------
+   사용자 요청: 루미·조이가 남긴 글과, 다른 작성자가 그 둘을 언급한 글을 지워 달라는 요청.
+   Firestore 보안 규칙이 delete를 막고 있어(로그인한 대표님 계정으로도 permission-denied)
+   DB에서 지우지 못했고, 대신 화면(말풍선·채팅)에서만 보이지 않게 숨깁니다.
+   규칙에서 삭제를 허용하면 이 목록을 비우고 실제로 지울 수 있어요. */
+const PURGED_IDS = new Set([
+  "2m4YGZMJT7q7hQV7Cnon", "4CZhCUrjTJRUZkK7H3FT", "5v1QYZV15rJDgVTSOltL", "8RHWBwLm2MAT9AtoQIMx",
+  "CUMm9KhzIFCnkLW4g0TU", "L4DnASlLdt31hcMmx7AQ", "QAvMyIKRAn9fqXQOCmWt", "QECx07zTymNhWnSej2PR",
+  "T3Hk1Hgwji02SqJ04byg", "T8UNEemyhz4VkpLnV6gn", "bWSNLUPammFYvG0QjF9q", "cdDz6o8ac7U6UcC5tfaI",
+  "cmvmssoBFYGMfryVW2U6", "nvKLciQmZh7dVZAlP3jt", "rfpyh0KTuE2ij9N1a0Yb", "tTQ3OFJ3ELdDz6YdJn6l",
+  "unPeMxtrhYiPnM5XRwDv", "xkOEKMF43WPT2C39qtPt"
+]);
 
 function person(id) {
   return BY_ID.get(id) || { id, name:id || "?", emoji:"💬", role:"", color:"#94a3b8" };
@@ -1008,6 +1021,7 @@ function startListening() {
   unsubscribe = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
     const arr = [];
     snap.forEach(d => {
+      if (PURGED_IDS.has(d.id)) return;   // 지운 글은 화면에 올리지 않음
       const m = d.data({ serverTimestamps:"estimate" });
       const at = m.createdAt ? m.createdAt.toDate().getTime() : null;
       arr.push({ id:d.id, sender:m.sender || "?", text:m.text || "", at, pending:d.metadata.hasPendingWrites });
