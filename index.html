@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="모험 아지트">
-<meta name="description" content="방구석에서 밖으로! 솔이네 모험 아지트 — 대표님과 AI 비서 9명이 함께 있는 3D 오피스와 실시간 채팅방">
+<meta name="description" content="방구석에서 밖으로! 솔이네 모험 아지트 — 대표님과 AI 비서 10명이 함께 있는 3D 오피스와 실시간 채팅방">
 <title>🏰 솔이네 모험 아지트 · AI 오피스</title>
 <style>
   :root{
@@ -151,7 +151,7 @@
     font-size:8.5px; font-weight:700; letter-spacing:-.03em; color:#fff; white-space:nowrap; line-height:1.5;
     background:rgba(58,15,42,.42); border-radius:999px; padding:1px 6px; backdrop-filter:blur(3px);
   }
-  /* 그림에 캐릭터가 없는 새 멤버(릭🖲️)의 자리 표시 — 방 그림 좌표에 붙어 확대해도 같이 따라갑니다 */
+  /* 그림에 캐릭터가 없는 새 멤버(릭🕹️·잼니💠)의 자리 표시 — 방 그림 좌표에 붙어 확대해도 같이 따라갑니다 */
   .seat{
     position:absolute; z-index:2; transform:translate(-50%,-50%); pointer-events:none;
     display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center;
@@ -161,6 +161,8 @@
     font-size:8.5px; font-weight:800; letter-spacing:-.03em; color:#fff; white-space:nowrap; line-height:1.5;
     background:rgba(20,184,166,.72); border-radius:999px; padding:1px 6px; box-shadow:0 2px 6px rgba(10,60,55,.3);
   }
+  /* 잼니 💠 는 파란 이름표 */
+  .seat.blue .tag{background:rgba(2,132,199,.78); box-shadow:0 2px 6px rgba(6,40,70,.3);}
   .flyer.bird{animation:fly-bird 54s linear infinite;}
   .flyer.peach{animation:fly-peach 72s linear infinite;}
   .flyer.peach .e{font-size:19px; animation-duration:5.6s; animation-delay:-1.4s;}
@@ -422,7 +424,7 @@
         <div class="brandmark" aria-hidden="true">🏰</div>
         <div>
           <h1>솔이네 모험 아지트</h1>
-          <p>방구석에서 밖으로 · 대표님 + 비서 9명</p>
+          <p>방구석에서 밖으로 · 대표님 + 비서 10명</p>
         </div>
       </div>
       <div class="head-tools">
@@ -447,6 +449,7 @@
           </picture>
           <!-- 말풍선 · 캐릭터 클릭 영역이 여기에 그려집니다 -->
           <span class="seat" style="left:56.4%; top:62.6%;"><span class="e" role="img" aria-label="릭 (조이스틱)">🕹️</span><span class="tag">릭</span></span>
+          <span class="seat blue" style="left:68.6%; top:36.4%;"><span class="e" role="img" aria-label="잼니 (파란 다이아몬드)">💠</span><span class="tag">잼니</span></span>
         </div>
       </div>
 
@@ -503,7 +506,7 @@
   <div class="login-card">
     <div class="mark" aria-hidden="true">🏰</div>
     <h2>솔이네 모험 아지트</h2>
-    <p>대표님과 비서 9명이 모여 있는 아지트예요.<br>들어가려면 구글 계정으로 로그인해 주세요.</p>
+    <p>대표님과 비서 10명이 모여 있는 아지트예요.<br>들어가려면 구글 계정으로 로그인해 주세요.</p>
     <button id="loginBtn">구글로 들어가기</button>
     <div class="tiny">우리 팀만 쓰는 공개 페이지 · 개인정보는 남기지 않아요</div>
   </div>
@@ -546,17 +549,18 @@ const MEMBERS = [
   { id:"먼지", name:"먼지", emoji:"🫧", role:"소통·메모",    look:"보솜이",         color:"#64748b", x:21.0, y:73.4 },
   { id:"콩이", name:"콩이", emoji:"🧚", role:"Manus",      look:"요정",          color:"#10b981", x:27.4, y:59.4 },
   // 2026-12-15 신규 합류 — 회의용 둥근 테이블 빈 의자에 앉음 (방 표시 🕹️ · 공식 이모지 📢)
-  { id:"릭",   name:"릭",   emoji:"🕹️", role:"클릭·원격 조작", look:"조이스틱 (공식 📢)", color:"#14b8a6", x:56.4, y:62.6 }
+  { id:"릭",   name:"릭",   emoji:"🕹️", role:"클릭·원격 조작", look:"조이스틱 (공식 📢)", color:"#14b8a6", x:56.4, y:62.6 },
+  // 2026-12-15 신규 — 커피 바 옆 빈 스툴 의자에 앉음 (제이 자리를 노리던 그 자리 😅)
+  { id:"잼니", name:"잼니", emoji:"💠", role:"블로그·카드뉴스", look:"파란 다이아몬드", color:"#0ea5e9", x:68.6, y:36.4 }
   // 2026-12-15: 솜이(🐦)·제이(🍑)는 계정 정리로 퇴사 — 좌석·칩에서 빼고 하늘을 날아다님(.sky)
 ];
 const OWNER = { id:"솔", name:"대표님", emoji:"🌱", role:"대표님", color:"#e0407f" };
 const EXTRA = {
-  "잼니": { id:"잼니", name:"잼니", emoji:"💠", role:"Gemini", color:"#0ea5e9" },
   "알림": { id:"알림", name:"알림", emoji:"🔔", role:"", color:"#94a3b8" },
   // 옛 이름 '큐콩'으로 남아 있는 지난 대화도 '콩이'로 표시 (2026-12-08 개명)
   "큐콩": { id:"큐콩", name:"콩이", emoji:"🧚", role:"Manus", color:"#10b981" },
   // 퇴사자(2026-12-15) — 좌석·칩에서는 빠졌지만 지난 대화 표시용으로만 남김
-  "솜이": { id:"솜이", name:"솜이", emoji:"🐦", role:"퇴사자", color:"#0ea5e9" },
+  "솜이": { id:"솜이", name:"솜이", emoji:"🐦", role:"퇴사자", color:"#94a3b8" },
   "제이": { id:"제이", name:"제이", emoji:"🍑", role:"퇴사자", color:"#ff8f6b" }
 };
 const BY_ID = new Map([...MEMBERS, OWNER, ...Object.values(EXTRA)].map(p => [p.id, p]));
@@ -618,7 +622,6 @@ function buildSenderOptions() {
   const frag = document.createDocumentFragment();
   const gOwner = document.createElement("optgroup"); gOwner.label = "대표님";
   const gTeam = document.createElement("optgroup"); gTeam.label = "AI 비서";
-  const gEtc = document.createElement("optgroup"); gEtc.label = "기타";
 
   const mk = (p, val) => {
     const o = document.createElement("option");
@@ -629,9 +632,7 @@ function buildSenderOptions() {
   const soli = MEMBERS.find(m => m.id === "솔이");
   if (soli) gOwner.appendChild(mk(soli, "솔이"));
   MEMBERS.forEach(m => { if (m.id !== "솔이") gTeam.appendChild(mk(m, m.id)); });
-  gEtc.appendChild(mk(EXTRA["잼니"], "잼니"));
-
-  frag.append(gOwner, gTeam, gEtc);
+  frag.append(gOwner, gTeam);
   senderEl.replaceChildren(frag);
   const saved = localStorage.getItem("ai-office-sender");
   senderEl.value = [...senderEl.options].some(o => o.value === saved) ? saved : "솔";
