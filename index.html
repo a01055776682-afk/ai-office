@@ -146,7 +146,7 @@
     position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; gap:2px;
     will-change:left, top; user-select:none;
   }
-  .flyer .e{font-size:18px; line-height:1; filter:drop-shadow(0 3px 5px rgba(38,8,30,.45)); animation:bob 4.2s ease-in-out infinite;}
+  .flyer .e{font-size:20px; line-height:1; filter:drop-shadow(0 3px 5px rgba(38,8,30,.45)); animation:bob 4.2s ease-in-out infinite;}
   .flyer .tag{
     font-size:8.5px; font-weight:700; letter-spacing:-.03em; color:#fff; white-space:nowrap; line-height:1.5;
     background:rgba(58,15,42,.42); border-radius:999px; padding:1px 6px; backdrop-filter:blur(3px);
@@ -156,14 +156,14 @@
     position:absolute; z-index:2; transform:translate(-50%,-50%); pointer-events:none;
     display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center;
   }
-  .seat .e{font-size:16px; line-height:1; filter:drop-shadow(0 3px 5px rgba(38,8,30,.5));}
+  .seat .e{font-size:18px; line-height:1; filter:drop-shadow(0 3px 5px rgba(38,8,30,.5));}
   .seat .tag{
     font-size:8.5px; font-weight:800; letter-spacing:-.03em; color:#fff; white-space:nowrap; line-height:1.5;
     background:rgba(20,184,166,.72); border-radius:999px; padding:1px 6px; box-shadow:0 2px 6px rgba(10,60,55,.3);
   }
   .flyer.bird{animation:fly-bird 54s linear infinite;}
   .flyer.peach{animation:fly-peach 72s linear infinite;}
-  .flyer.peach .e{font-size:17px; animation-duration:5.6s; animation-delay:-1.4s;}
+  .flyer.peach .e{font-size:19px; animation-duration:5.6s; animation-delay:-1.4s;}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(0);} 50%{transform:translateY(-4px) rotate(8deg);}}
   @keyframes fly-bird{
     0%{left:82%; top:13%;} 12.5%{left:72%; top:19%;} 25%{left:45%; top:21%;} 37.5%{left:18%; top:19%;}
@@ -446,7 +446,7 @@
             <img src="office-room-v5.jpg" alt="창가 보라색 소파에 왕관을 쓴 대표님과 칠득이, 무교리 바디필로우, 그리고 AI 비서들이 함께 있는 3D 아이소메트릭 모험 아지트" draggable="false">
           </picture>
           <!-- 말풍선 · 캐릭터 클릭 영역이 여기에 그려집니다 -->
-          <span class="seat" style="left:56.4%; top:62.6%;"><span class="e" role="img" aria-label="릭 (트랙볼)">🖲️</span><span class="tag">릭</span></span>
+          <span class="seat" style="left:56.4%; top:62.6%;"><span class="e" role="img" aria-label="릭 (조이스틱)">🕹️</span><span class="tag">릭</span></span>
         </div>
       </div>
 
@@ -545,8 +545,8 @@ const MEMBERS = [
   { id:"루미", name:"루미", emoji:"✨", role:"데이터 분석",look:"반짝이별",        color:"#ec4899", x:86.5, y:53.2 },
   { id:"먼지", name:"먼지", emoji:"🫧", role:"소통·메모",    look:"보솜이",         color:"#64748b", x:21.0, y:73.4 },
   { id:"콩이", name:"콩이", emoji:"🧚", role:"Manus",      look:"요정",          color:"#10b981", x:27.4, y:59.4 },
-  // 2026-12-15 신규 합류 — 회의용 둥근 테이블 빈 의자에 앉음
-  { id:"릭",   name:"릭",   emoji:"🖲️", role:"클릭·원격 조작", look:"트랙볼",   color:"#14b8a6", x:56.4, y:62.6 }
+  // 2026-12-15 신규 합류 — 회의용 둥근 테이블 빈 의자에 앉음 (방 표시 🕹️ · 공식 이모지 📢)
+  { id:"릭",   name:"릭",   emoji:"🕹️", role:"클릭·원격 조작", look:"조이스틱 (공식 📢)", color:"#14b8a6", x:56.4, y:62.6 }
   // 2026-12-15: 솜이(🐦)·제이(🍑)는 계정 정리로 퇴사 — 좌석·칩에서 빼고 하늘을 날아다님(.sky)
 ];
 const OWNER = { id:"솔", name:"대표님", emoji:"🌱", role:"대표님", color:"#e0407f" };
